@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — which protocol's token launch is worth farming</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Token Radar</h1>
+    <p class="sub" id="sub">Which protocol without a token yet is worth farming — and what its launch would be worth.</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="controls" aria-label="Filter and sort">
+    <input id="q" type="search" placeholder="Search name or slug…" autocomplete="off">
+    <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+    <label class="check"><input id="wl" type="checkbox"> Watchlist only (40)</label>
+    <select id="sort" aria-label="Sort by">
+      <option value="implied">Sort: implied value</option>
+      <option value="expected">Sort: expected value</option>
+      <option value="odds">Sort: launch odds</option>
+      <option value="tvl">Sort: TVL</option>
+      <option value="chg">Sort: 7-day change</option>
+    </select>
+  </section>
+  <p class="count" id="count"></p>
+  <section id="detail" class="detail" hidden></section>
+  <section class="board">
+    <table>
+      <thead><tr>
+        <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+        <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+        <th class="num">Implied value</th><th class="num">Launch odds</th><th class="num">Expected value</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+  <section class="model" id="model">
+    <h2>How the radar works</h2>
+    <p><strong>Implied value (the rank).</strong> A size curve fitted on the 128 token-bearing protocols that record a market cap: log(market cap) = <span id="m-eq"></span>. A protocol's implied value is the curve's prediction at its TVL — what its token would be worth if its record stayed as it is. The curve is weak (R&sup2; <span id="m-r2"></span>): TVL explains only about a fifth of market-cap variance, and a walk-forward test (fit on protocols listed before 2025, tested on those listed after) misses by a median of <span id="m-wf"></span>. We report that miss instead of hiding it; the bootstrap p10–p90 range on every row shows the same uncertainty.</p>
+    <p><strong>Launch odds.</strong> A logistic regression on all 758 protocols (has-token vs not) from log(age), the category's token share (leave-one-out, shrunk), log(TVL) and the 7-day change clipped to ±50%. 5-fold cross-validated AUC <span id="m-auc"></span> — age is the strongest signal (older protocols are likelier to have a token); the 7-day change points the other way in this snapshot (pre-token protocols grew +8.7% on average last week, token-bearing ones fell −8.0%), so fast growth lowers the odds slightly. Odds calibrate the expected value; they never change the rank.</p>
+    <p><strong>Expected value</strong> = implied value × launch odds. <strong>Farm plans</strong> assume a $1,000 starter budget, with a cost and a time on every step and gas estimated per chain. A protocol <em>records</em> no token; that is not proof it has none.</p>
+    <p><strong>Coverage.</strong> All 758 protocols are accounted for: <span id="m-cov"></span>. The board ranks the protocols without a token that are not wrapped, staked or bridged products of one that trades (the house watchlist rule, applied to the whole board — WBTC, Binance staked ETH and USDT0 are the examples the rules name); the 416 whose tokens already trade are listed below and never ranked, because their value is a market price, not a claim.</p>
+    <p class="fine">Implied values and odds are this entry's own claims, never make.fun's. Snapshot: DefiLlama protocols, fetched 2026-11-14. Entry for the Token Radar bounty on make.fun.</p>
+  </section>
+  <section class="trading" id="trading">
+    <h2>Already trading — not ranked</h2>
+    <p>These 416 protocols record a token, so their value is the market's, not the radar's. Top 20 by TVL:</p>
+    <ol id="trading-list"></ol>
+  </section>
+</main>
+<footer class="wrap"><p>Token Radar · snapshot 2026-11-14 · built from the snapshot's own figures: TVL, 7-day change, age, category.</p></footer>
+<script src="z-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
